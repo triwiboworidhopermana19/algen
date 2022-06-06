@@ -67,7 +67,7 @@ The following tools were used in the construction of the project:
 - [Flask](https://flask.palletsprojects.com/en/2.1.x/)
 <br /><br /><br />
 
-#
+
 ## ⚖️ Contributing
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
 
@@ -129,7 +129,7 @@ The following tools were used in the construction of the project:
 - [Firebase](https://firebase.google.com/)
 <br /><br /><br />
 
-#
+
 ## ⚖️ Contributing
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
 
