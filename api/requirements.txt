@@ -1,0 +1,15 @@
+numpy
+pandas
+sklearn
+scipy
+flask_restful
+flask_script
+typing_extensions
+dependency-injector
+marshmallow
+flask_jsonpify
+requests
+flask-cors
+xlsxwriter
+uuid
+openpyxl
