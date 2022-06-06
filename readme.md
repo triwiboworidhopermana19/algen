@@ -65,24 +65,7 @@ You can refer to links below to deploy your flask app
 The following tools were used in the construction of the project:
 
 - [Flask](https://flask.palletsprojects.com/en/2.1.x/)
-<br /><br /><br />
-
-
-## ⚖️ Contributing
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
-
-Please make sure to update tests as appropriate.
-
-## 👷‍♂️ Author
-<a href="https://github.com/triwiboworidhopermana19">
- <img style="border-radius: 50%;" src="https://avatars.githubusercontent.com/u/94111921?v=4" width="100px;" alt=""/>
- <br />
- <sub><b>Triwibowo Ridho Permana</b></sub></a> <a href="https://github.com/triwiboworidhopermana19" title="Github">🚀</a>
-
-## 🔑 License
-[MIT](https://github.com/triwiboworidhopermana19/algen/blob/main/api/LICENSE)
-
-
+#
 <br /><br /><br />
 
 # Frontend
@@ -128,7 +111,7 @@ The following tools were used in the construction of the project:
 - [Vuetify.js](https://vuetifyjs.com/)
 - [Firebase](https://firebase.google.com/)
 <br /><br /><br />
-
+#
 
 ## ⚖️ Contributing
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
