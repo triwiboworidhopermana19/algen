@@ -110,8 +110,9 @@ The following tools were used in the construction of the project:
 - [Vue.js](https://vuejs.org/)
 - [Vuetify.js](https://vuetifyjs.com/)
 - [Firebase](https://firebase.google.com/)
-<br /><br /><br />
 #
+<br /><br /><br />
+
 
 ## ⚖️ Contributing
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.

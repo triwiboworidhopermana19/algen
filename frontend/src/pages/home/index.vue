@@ -25,6 +25,7 @@
       <div v-show="!loading && !result">
         <form-section
           :form="form"
+          :formStep="formStep"
           @formFileChanged="handleFormFileChanged"
           @formRenameSelectedColumnChanged="
             handleFormRenameSelectedColumnChanged
@@ -50,7 +51,8 @@
           @formPopulationSizeChange="handleFormPopulationSizeChange"
           @formCrossoverProbabilityChange="handleFormCrossoverProbabilityChange"
           @formMutationProbabilityChange="handleFormMutationProbabilityChange"
-          @resetForm="handleResetForm"
+          @goNext="handleGoNext"
+          @goBack="handleGoBack"
           @submitForm="handleSubmit"
         />
       </div>
@@ -159,17 +161,17 @@ export default defineComponent({
       subtitle: "Optimasi Parameter K pada K-Nearest Neighbor",
       features: [
         {
-          img: require("@/assets/img/icon2.png"),
+          img: require("@/assets/img/cromosome.svg"),
           title: "Algoritma Genetika",
           text: "Algoritma yang memanfaatkan proses seleksi alamiah yang dikenal dengan proses evolusi.",
         },
         {
-          img: require("@/assets/img/icon1.png"),
+          img: require("@/assets/img/speedometer.svg"),
           title: "Optimasi",
           text: "Optimasi dilakukan untuk mendapatkan nilai solusi optimal terhadap suatu permasalahan yang mempunyai banyak kemungkinan solusi.",
         },
         {
-          img: require("@/assets/img/icon3.png"),
+          img: require("@/assets/img/knn.jpg"),
           title: "K Nearest Neighbor",
           text: "Mengklasifikasikan data baru yang belum diketahui kelasnya dengan cara mencari tetangga terdekat dari data tersebut.",
         },
@@ -203,6 +205,7 @@ export default defineComponent({
         columnTarget: null,
         euclideanDistanceColumns: [],
       },
+      formStep: 0,
       loading: false,
       error: null,
       errorMessage: "",
@@ -239,6 +242,7 @@ export default defineComponent({
           const csv = evt.target.result;
           const rows = csv.split("\n");
           state.form.fileColumns = rows[0].replace(/[\r]/g, "").split(",");
+       
         };
       }
     };
@@ -339,6 +343,14 @@ export default defineComponent({
 
     const handleTabChanged = (value) => {
       state.activeTab = value;
+    };
+
+    const handleGoNext = () => {
+      state.formStep += 1
+    }
+
+    const handleGoBack = () => {
+      state.formStep -= 1;
     };
 
     const handleResetForm = () => {
@@ -458,10 +470,12 @@ export default defineComponent({
       handleFormCrossoverProbabilityChange,
       handleFormMutationProbabilityChange,
       handleTabChanged,
-      handleResetForm,
+      handleGoNext,
+      handleGoBack,
       handleSubmit,
       removeData,
     };
   },
 });
 </script>
+

@@ -1,428 +1,456 @@
 <template>
   <section id="form" class="mt-8">
     <v-container>
-      <ValidationObserver v-slot="{ valid, handleSubmit }">
+      <ValidationObserver v-slot="{ valid, validate }">
         <v-card class="elevation-12" img="@/assets/img/bgHero.jpg">
           <v-toolbar dark color="#1A213D">
-            <v-toolbar-title>Form Input</v-toolbar-title>
+            <v-toolbar-title>{{
+              formStep === 0
+                ? "Upload Dataset"
+                : formStep === 1
+                ? "Data Preprocessing"
+                : formStep === 2
+                ? "Algoritma Genetika"
+                : "K Nearest Neighbor"
+            }}</v-toolbar-title>
           </v-toolbar>
 
-          <v-card-title>Input Dataset</v-card-title>
-          <v-card-text>
-            <v-form class="pt-4">
+          <div v-if="formStep === 0">
+            <v-card-title>Input Dataset</v-card-title>
+            <v-card-text>
+              <v-form class="pt-4">
+                <ValidationProvider
+                  name="Dataset"
+                  rules="required|mimes:text/csv|size:5000"
+                  v-slot="{ errors, valid }"
+                >
+                  <v-file-input
+                    v-model="file"
+                    color="#1A213D"
+                    counter
+                    label="Dataset"
+                    placeholder="Pilih File"
+                    prepend-icon="mdi-paperclip"
+                    outlined
+                    :show-size="1000"
+                    accept=".csv"
+                    :error-messages="errors"
+                    :success="valid"
+                  ></v-file-input>
+                </ValidationProvider>
+              </v-form>
+            </v-card-text>
+          </div>
+
+          <!-- Data Preprocessing -->
+          <div v-else-if="formStep === 1">
+            <v-card-title>Ubah Nama Kolom</v-card-title>
+            <v-card-subtitle><i>(*) Opsional</i></v-card-subtitle>
+            <v-card-text>
+              <v-row>
+                <v-col cols="12" sm="6">
+                  <ValidationProvider
+                    name="Nama Kolom"
+                    vid="Nama Kolom"
+                    :rules="`optional_if:${
+                      selectedRenameColumns.length === 0
+                    }|validColumnNames:${form.fileColumns}`"
+                    v-slot="{ errors, valid }"
+                  >
+                    <v-combobox
+                      v-model="selectedRenameColumns"
+                      :items="form.fileColumns"
+                      label="Nama Kolom"
+                      outlined
+                      multiple
+                      chips
+                      clearable
+                      color="#1A213D"
+                      :error-messages="errors"
+                      :success="valid"
+                    >
+                      <template
+                        v-slot:selection="{
+                          item,
+                          attrs,
+                          selected,
+                          disabled,
+                          parent,
+                          index,
+                        }"
+                      >
+                        <v-chip
+                          :key="JSON.stringify(item)"
+                          v-bind="attrs"
+                          close
+                          :input-value="selected"
+                          :disabled="disabled"
+                          @click:close="parent.selectItem(item)"
+                        >
+                          {{ index + 1 }} - <strong>{{ item }}</strong>
+                        </v-chip>
+                      </template></v-combobox
+                    >
+                  </ValidationProvider>
+                </v-col>
+                <v-col cols="12" sm="6">
+                  <ValidationProvider
+                    name="Input Kolom"
+                    :rules="`optional_if:${
+                      selectedRenameColumns.length === 0
+                    }|sameLength:Nama Kolom`"
+                    v-slot="{ errors, valid }"
+                  >
+                    <v-combobox
+                      v-model="inputedRenameColumns"
+                      chips
+                      clearable
+                      label="Input Kolom"
+                      multiple
+                      outlined
+                      :error-messages="errors"
+                      :success="valid"
+                    >
+                      <template
+                        v-slot:selection="{
+                          attrs,
+                          item,
+                          select,
+                          selected,
+                          index,
+                        }"
+                      >
+                        <v-chip
+                          v-bind="attrs"
+                          :input-value="selected"
+                          close
+                          @click="select"
+                          @click:close="removeTransformValueItem(item)"
+                        >
+                          {{ index + 1 }} - <strong>{{ item }}</strong>
+                        </v-chip>
+                      </template>
+                    </v-combobox>
+                  </ValidationProvider>
+                </v-col>
+              </v-row>
+            </v-card-text>
+
+            <v-card-title>Ubah Nilai</v-card-title>
+            <v-card-subtitle
+              ><i
+                >(*) Opsional jika seluruh nilai pada dataset berupa angka</i
+              ></v-card-subtitle
+            >
+            <v-card-text>
               <ValidationProvider
-                name="Dataset"
-                rules="required|mimes:text/csv|size:5000"
+                name="Nama Kolom yang dipilih"
+                :rules="`optional_if:${
+                  selectedTransformValueColumns.length === 0
+                }|validColumnNames:${form.fileColumns}`"
                 v-slot="{ errors, valid }"
               >
-                <v-file-input
-                  v-model="file"
-                  color="#1A213D"
-                  counter
-                  label="Dataset"
-                  placeholder="Pilih File"
-                  prepend-icon="mdi-paperclip"
+                <v-combobox
+                  v-model="selectedTransformValueColumns"
+                  :items="form.fileColumns"
+                  label="Pilih Kolom"
                   outlined
-                  :show-size="1000"
-                  accept=".csv"
+                  multiple
+                  chips
+                  clearable
+                  color="#1A213D"
                   :error-messages="errors"
                   :success="valid"
-                ></v-file-input>
+                >
+                  <template
+                    v-slot:selection="{
+                      item,
+                      attrs,
+                      selected,
+                      disabled,
+                      parent,
+                      index,
+                    }"
+                  >
+                    <v-chip
+                      :key="JSON.stringify(item)"
+                      v-bind="attrs"
+                      close
+                      :input-value="selected"
+                      :disabled="disabled"
+                      @click:close="parent.selectItem(item)"
+                    >
+                      {{ index + 1 }} - <strong>{{ item }}</strong>
+                    </v-chip>
+                  </template></v-combobox
+                >
               </ValidationProvider>
-            </v-form>
-          </v-card-text>
-
-          <v-card-title v-show="file">Ubah Nama Kolom</v-card-title>
-          <v-card-subtitle v-show="file"><i>(*) Opsional</i></v-card-subtitle>
-          <v-card-text v-show="file">
-            <v-row>
-              <v-col cols="12" sm="6">
-                <ValidationProvider
-                  name="Nama Kolom"
-                  vid="Nama Kolom"
-                  :rules="`optional_if:${
-                    selectedRenameColumns.length === 0
-                  }|validColumnNames:${form.fileColumns}`"
-                  v-slot="{ errors, valid }"
-                >
-                  <v-combobox
-                    v-model="selectedRenameColumns"
-                    :items="form.fileColumns"
-                    label="Nama Kolom"
-                    outlined
-                    multiple
-                    chips
-                    clearable
-                    color="#1A213D"
-                    :error-messages="errors"
-                    :success="valid"
-                  >
-                    <template
-                      v-slot:selection="{
-                        item,
-                        attrs,
-                        selected,
-                        disabled,
-                        parent,
-                        index,
-                      }"
-                    >
-                      <v-chip
-                        :key="JSON.stringify(item)"
-                        v-bind="attrs"
-                        close
-                        :input-value="selected"
-                        :disabled="disabled"
-                        @click:close="parent.selectItem(item)"
-                      >
-                        {{ index + 1 }} - <strong>{{ item }}</strong>
-                      </v-chip>
-                    </template></v-combobox
-                  >
-                </ValidationProvider>
-              </v-col>
-              <v-col cols="12" sm="6">
-                <ValidationProvider
-                  name="Input Kolom"
-                  :rules="`optional_if:${
-                    selectedRenameColumns.length === 0
-                  }|sameLength:Nama Kolom`"
-                  v-slot="{ errors, valid }"
-                >
-                  <v-combobox
-                    v-model="inputedRenameColumns"
-                    chips
-                    clearable
-                    label="Input Kolom"
-                    multiple
-                    outlined
-                    :error-messages="errors"
-                    :success="valid"
-                  >
-                    <template
-                      v-slot:selection="{
-                        attrs,
-                        item,
-                        select,
-                        selected,
-                        index,
-                      }"
-                    >
-                      <v-chip
-                        v-bind="attrs"
-                        :input-value="selected"
-                        close
-                        @click="select"
-                        @click:close="removeTransformValueItem(item)"
-                      >
-                        {{ index + 1 }} - <strong>{{ item }}</strong>
-                      </v-chip>
-                    </template>
-                  </v-combobox>
-                </ValidationProvider>
-              </v-col>
-            </v-row>
-          </v-card-text>
-
-          <v-card-title v-show="file">Ubah Nilai</v-card-title>
-          <v-card-subtitle v-show="file"
-            ><i
-              >(*) Opsional jika seluruh nilai pada dataset berupa angka</i
-            ></v-card-subtitle
-          >
-          <v-card-text v-show="file">
-            <ValidationProvider
-              name="Nama Kolom yang dipilih"
-              :rules="`optional_if:${
-                selectedTransformValueColumns.length === 0
-              }|validColumnNames:${form.fileColumns}`"
-              v-slot="{ errors, valid }"
-            >
-              <v-combobox
-                v-model="selectedTransformValueColumns"
-                :items="form.fileColumns"
-                label="Pilih Kolom"
-                outlined
-                multiple
-                chips
-                clearable
-                color="#1A213D"
-                :error-messages="errors"
-                :success="valid"
+            </v-card-text>
+            <v-card-text v-show="selectedTransformValueColumns.length">
+              <v-row
+                v-for="(column, index) in selectedTransformValueColumns"
+                :key="index"
               >
-                <template
-                  v-slot:selection="{
-                    item,
-                    attrs,
-                    selected,
-                    disabled,
-                    parent,
-                    index,
-                  }"
-                >
-                  <v-chip
-                    :key="JSON.stringify(item)"
-                    v-bind="attrs"
-                    close
-                    :input-value="selected"
-                    :disabled="disabled"
-                    @click:close="parent.selectItem(item)"
+                <v-col cols="12" sm="6">
+                  <ValidationProvider
+                    :name="`Input Nilai ${column}`"
+                    :vid="`Input Nilai ${column}`"
+                    rules="required"
+                    v-slot="{ errors, valid }"
                   >
-                    {{ index + 1 }} - <strong>{{ item }}</strong>
-                  </v-chip>
-                </template></v-combobox
-              >
-            </ValidationProvider>
-          </v-card-text>
-          <v-card-text v-show="selectedTransformValueColumns.length">
-            <v-row
-              v-for="(column, index) in selectedTransformValueColumns"
-              :key="index"
-            >
-              <v-col cols="12" sm="6">
-                <ValidationProvider
-                  :name="`Input Nilai ${column}`"
-                  :vid="`Input Nilai ${column}`"
-                  rules="required"
-                  v-slot="{ errors, valid }"
-                >
-                  <v-combobox
-                    :label="`Input Nilai ${column}`"
-                    :value="form.transformValues[1][column]"
-                    outlined
-                    multiple
-                    chips
-                    clearable
-                    color="#1A213D"
-                    @change="
-                      handleFormTransformValueOriginalValueChange(
-                        $event,
-                        column
-                      )
-                    "
-                    :error-messages="errors"
-                    :success="valid"
-                  >
-                    <template
-                      v-slot:selection="{
-                        item,
-                        attrs,
-                        selected,
-                        disabled,
-                        parent,
-                        index,
-                      }"
+                    <v-combobox
+                      :label="`Input Nilai ${column}`"
+                      :value="form.transformValues[1][column]"
+                      outlined
+                      multiple
+                      chips
+                      clearable
+                      color="#1A213D"
+                      @change="
+                        handleFormTransformValueOriginalValueChange(
+                          $event,
+                          column
+                        )
+                      "
+                      :error-messages="errors"
+                      :success="valid"
                     >
-                      <v-chip
-                        :key="JSON.stringify(item)"
-                        v-bind="attrs"
-                        close
-                        :input-value="selected"
-                        :disabled="disabled"
-                        @click:close="parent.selectItem(item)"
+                      <template
+                        v-slot:selection="{
+                          item,
+                          attrs,
+                          selected,
+                          disabled,
+                          parent,
+                          index,
+                        }"
                       >
-                        {{ index + 1 }} - <strong>{{ item }}</strong>
-                      </v-chip>
-                    </template></v-combobox
-                  >
-                </ValidationProvider>
-              </v-col>
-              <v-col cols="12" sm="6">
-                <ValidationProvider
-                  :name="`Ubah Nilai ${column}`"
-                  :vid="`Ubah Nilai ${column}`"
-                  :rules="`required|sameLength:Input Nilai ${column}`"
-                  v-slot="{ errors, valid }"
-                >
-                  <v-combobox
-                    :label="`Ubah Nilai ${column}`"
-                    :value="form.transformValues[2][column]"
-                    outlined
-                    multiple
-                    chips
-                    clearable
-                    color="#1A213D"
-                    @change="
-                      handleFormTransformValueReplaceValueChange($event, column)
-                    "
-                    :error-messages="errors"
-                    :success="valid"
-                  >
-                    <template
-                      v-slot:selection="{
-                        item,
-                        attrs,
-                        selected,
-                        disabled,
-                        parent,
-                        index,
-                      }"
+                        <v-chip
+                          :key="JSON.stringify(item)"
+                          v-bind="attrs"
+                          close
+                          :input-value="selected"
+                          :disabled="disabled"
+                          @click:close="parent.selectItem(item)"
+                        >
+                          {{ index + 1 }} - <strong>{{ item }}</strong>
+                        </v-chip>
+                      </template></v-combobox
                     >
-                      <v-chip
-                        :key="JSON.stringify(item)"
-                        v-bind="attrs"
-                        close
-                        :input-value="selected"
-                        :disabled="disabled"
-                        @click:close="parent.selectItem(item)"
+                  </ValidationProvider>
+                </v-col>
+                <v-col cols="12" sm="6">
+                  <ValidationProvider
+                    :name="`Ubah Nilai ${column}`"
+                    :vid="`Ubah Nilai ${column}`"
+                    :rules="`required|sameLength:Input Nilai ${column}`"
+                    v-slot="{ errors, valid }"
+                  >
+                    <v-combobox
+                      :label="`Ubah Nilai ${column}`"
+                      :value="form.transformValues[2][column]"
+                      outlined
+                      multiple
+                      chips
+                      clearable
+                      color="#1A213D"
+                      @change="
+                        handleFormTransformValueReplaceValueChange(
+                          $event,
+                          column
+                        )
+                      "
+                      :error-messages="errors"
+                      :success="valid"
+                    >
+                      <template
+                        v-slot:selection="{
+                          item,
+                          attrs,
+                          selected,
+                          disabled,
+                          parent,
+                          index,
+                        }"
                       >
-                        {{ index + 1 }} - <strong>{{ item }}</strong>
-                      </v-chip>
-                    </template></v-combobox
-                  >
-                </ValidationProvider>
-              </v-col>
-            </v-row>
-          </v-card-text>
+                        <v-chip
+                          :key="JSON.stringify(item)"
+                          v-bind="attrs"
+                          close
+                          :input-value="selected"
+                          :disabled="disabled"
+                          @click:close="parent.selectItem(item)"
+                        >
+                          {{ index + 1 }} - <strong>{{ item }}</strong>
+                        </v-chip>
+                      </template></v-combobox
+                    >
+                  </ValidationProvider>
+                </v-col>
+              </v-row>
+            </v-card-text>
 
-          <v-card-title v-show="file">Train Test Split</v-card-title>
-          <v-card-text v-show="file">
-            <v-card-subtitle v-show="file" class="font-weight-bold"
-              >Training : {{ trainTestSplitValues }}&emsp;|&emsp;Testing :
-              {{ 100 - trainTestSplitValues }}</v-card-subtitle
-            >
-            <ValidationProvider name="Train Test Split" rules="required">
-              <v-slider
-                v-model="trainTestSplitValues"
-                track-color="grey"
-                always-dirty
-                min="1"
-                max="99"
-              />
-            </ValidationProvider>
-          </v-card-text>
-
-          <v-card-title v-show="file">Euclidean Distance</v-card-title>
-          <v-card-text v-show="file">
-            <ValidationProvider
-              name="Kolom Euclidean Distance"
-              :rules="`required|validColumnNames:${form.fileColumns}`"
-              v-slot="{ errors, valid }"
-            >
-              <v-combobox
-                v-model="euclideanDistanceColumns"
-                :items="form.fileColumns"
-                label="Pilih Kolom"
-                outlined
-                multiple
-                chips
-                clearable
-                color="#1A213D"
-                :error-messages="errors"
-                :success="valid"
+            <v-card-title>Train Test Split</v-card-title>
+            <v-card-text>
+              <v-card-subtitle class="font-weight-bold"
+                >Training : {{ trainTestSplitValues }}&emsp;|&emsp;Testing :
+                {{ 100 - trainTestSplitValues }}</v-card-subtitle
               >
-                <template
-                  v-slot:selection="{
-                    item,
-                    attrs,
-                    selected,
-                    disabled,
-                    parent,
-                    index,
-                  }"
-                >
-                  <v-chip
-                    :key="JSON.stringify(item)"
-                    v-bind="attrs"
-                    close
-                    :input-value="selected"
-                    :disabled="disabled"
-                    @click:close="parent.selectItem(item)"
-                  >
-                    {{ index + 1 }} - <strong>{{ item }}</strong>
-                  </v-chip>
-                </template></v-combobox
+              <ValidationProvider name="Train Test Split" rules="required">
+                <v-slider
+                  v-model="trainTestSplitValues"
+                  track-color="grey"
+                  always-dirty
+                  min="1"
+                  max="99"
+                />
+              </ValidationProvider>
+            </v-card-text>
+          </div>
+
+          <!-- Algoritma Genetika -->
+          <div v-else-if="formStep === 2">
+            <v-card-title>Besar Populasi</v-card-title>
+            <v-card-text>
+              <ValidationProvider
+                name="Besar Populasi"
+                rules="required|positive_exclude_0"
+                v-slot="{ errors, valid }"
               >
-            </ValidationProvider>
-          </v-card-text>
+                <v-text-field
+                  v-model="populationSize"
+                  label="Input Besar Populasi"
+                  outlined
+                  color="#1A213D"
+                  :error-messages="errors"
+                  :success="valid"
+                  type="number"
+                ></v-text-field>
+              </ValidationProvider>
+            </v-card-text>
 
-          <v-card-title v-show="file">Target</v-card-title>
-          <v-card-text v-show="file">
-            <ValidationProvider
-              name="Target Kolom"
-              :rules="`required|validColumnNames:${form.fileColumns}`"
-              v-slot="{ errors, valid }"
-            >
-              <v-combobox
-                v-model="columnTarget"
-                :items="form.fileColumns"
-                label="Pilih Kolom"
-                outlined
-                chips
-                clearable
-                color="#1A213D"
-                :error-messages="errors"
-                :success="valid"
-              />
-            </ValidationProvider>
-          </v-card-text>
+            <v-card-title>Probabilitas</v-card-title>
+            <v-card-text>
+              <v-row>
+                <v-col cols="12" sm="6">
+                  <v-card-subtitle class="font-weight-bold"
+                    >Probabilitas Crossover
+                    {{ crossoverProbability / 100 }}</v-card-subtitle
+                  >
+                  <ValidationProvider name="Crossover" rules="required">
+                    <v-slider
+                      v-model="crossoverProbability"
+                      track-color="grey"
+                      always-dirty
+                      min="1"
+                      max="99"
+                    />
+                  </ValidationProvider>
+                </v-col>
+                <v-col cols="12" sm="6">
+                  <v-card-subtitle class="font-weight-bold"
+                    >Probabilitas Mutasi
+                    {{ mutationProbability / 100 }}</v-card-subtitle
+                  >
+                  <ValidationProvider name="Mutasi" rules="required">
+                    <v-slider
+                      v-model="mutationProbability"
+                      track-color="grey"
+                      always-dirty
+                      min="1"
+                      max="99"
+                    />
+                  </ValidationProvider>
+                </v-col>
+              </v-row>
+            </v-card-text>
+          </div>
 
-          <v-card-title v-show="file">Besar Populasi</v-card-title>
-          <v-card-text v-show="file">
-            <ValidationProvider
-              name="Besar Populasi"
-              rules="required|positive_exclude_0"
-              v-slot="{ errors, valid }"
-            >
-              <v-text-field
-                v-model="populationSize"
-                label="Input Besar Populasi"
-                outlined
-                color="#1A213D"
-                :error-messages="errors"
-                :success="valid"
-                type="number"
-              ></v-text-field>
-            </ValidationProvider>
-          </v-card-text>
-
-          <v-card-title v-show="file">Probabilitas</v-card-title>
-          <v-card-text v-show="file">
-            <v-row>
-              <v-col cols="12" sm="6">
-                <v-card-subtitle v-show="file" class="font-weight-bold"
-                  >Probabilitas Crossover
-                  {{ crossoverProbability / 100 }}</v-card-subtitle
+          <!-- K Nearest Neighbor -->
+          <div v-else>
+            <v-card-title>Euclidean Distance</v-card-title>
+            <v-card-text>
+              <ValidationProvider
+                name="Kolom Euclidean Distance"
+                :rules="`required|validColumnNames:${form.fileColumns}`"
+                v-slot="{ errors, valid }"
+              >
+                <v-combobox
+                  v-model="euclideanDistanceColumns"
+                  :items="form.fileColumns"
+                  label="Pilih Kolom"
+                  outlined
+                  multiple
+                  chips
+                  clearable
+                  color="#1A213D"
+                  :error-messages="errors"
+                  :success="valid"
                 >
-                <ValidationProvider name="Crossover" rules="required">
-                  <v-slider
-                    v-model="crossoverProbability"
-                    track-color="grey"
-                    always-dirty
-                    min="1"
-                    max="99"
-                  />
-                </ValidationProvider>
-              </v-col>
-              <v-col cols="12" sm="6">
-                <v-card-subtitle v-show="file" class="font-weight-bold"
-                  >Probabilitas Mutasi
-                  {{ mutationProbability / 100 }}</v-card-subtitle
+                  <template
+                    v-slot:selection="{
+                      item,
+                      attrs,
+                      selected,
+                      disabled,
+                      parent,
+                      index,
+                    }"
+                  >
+                    <v-chip
+                      :key="JSON.stringify(item)"
+                      v-bind="attrs"
+                      close
+                      :input-value="selected"
+                      :disabled="disabled"
+                      @click:close="parent.selectItem(item)"
+                    >
+                      {{ index + 1 }} - <strong>{{ item }}</strong>
+                    </v-chip>
+                  </template></v-combobox
                 >
-                <ValidationProvider name="Mutasi" rules="required">
-                  <v-slider
-                    v-model="mutationProbability"
-                    track-color="grey"
-                    always-dirty
-                    min="1"
-                    max="99"
-                  />
-                </ValidationProvider>
-              </v-col>
-            </v-row>
-          </v-card-text>
+              </ValidationProvider>
+            </v-card-text>
+
+            <v-card-title>Target</v-card-title>
+            <v-card-text>
+              <ValidationProvider
+                name="Target Kolom"
+                :rules="`required|validColumnNames:${form.fileColumns}`"
+                v-slot="{ errors, valid }"
+              >
+                <v-combobox
+                  v-model="columnTarget"
+                  :items="form.fileColumns"
+                  label="Pilih Kolom"
+                  outlined
+                  chips
+                  clearable
+                  color="#1A213D"
+                  :error-messages="errors"
+                  :success="valid"
+                />
+              </ValidationProvider>
+            </v-card-text>
+          </div>
+
           <v-card-actions>
             <v-row class="justify-end mb-2">
-              <v-btn color="error" class="mr-4" @click="reset">
-                Reset Form
+              <v-btn
+                v-show="formStep > 0"
+                color="error"
+                class="mr-4"
+                @click="goBack"
+              >
+                Kembali
               </v-btn>
               <v-btn
-                :disabled="!valid"
+                :disabled="formStep === 0 ? file === null : !valid"
                 color="success"
                 class="mr-4"
-                @click="handleSubmit(submit)"
+                @click="submit(validate)"
               >
-                Submit
+                {{ formStep !== 3 ? "Lanjut" : "Submit" }}
               </v-btn>
             </v-row>
           </v-card-actions>
@@ -439,7 +467,7 @@
 </style>
 
 <script>
-import { computed, defineComponent, ref } from "@vue/composition-api";
+import { computed, defineComponent, ref, toRefs } from "@vue/composition-api";
 import { extend } from "vee-validate";
 import { difference } from "underscore";
 
@@ -482,8 +510,14 @@ export default defineComponent({
       required: true,
       type: Object,
     },
+    formStep: {
+      required: true,
+      type: Number,
+    },
   },
   setup(props, { emit }) {
+    const { formStep } = toRefs(props);
+
     const file = computed({
       get: () => props.form.file,
       set: (value) => {
@@ -540,10 +574,7 @@ export default defineComponent({
     const populationSize = computed({
       get: () => props.form.populationSize,
       set: (value) => {
-        emit(
-          "formPopulationSizeChange",
-          value.length === 0 ? 0 : value
-        );
+        emit("formPopulationSizeChange", value.length === 0 ? 0 : value);
       },
     });
 
@@ -575,12 +606,20 @@ export default defineComponent({
       });
     };
 
-    const submit = () => {
-      emit("submitForm");
+    const submit = async (validateFn) => {
+      if (formStep.value !== 3) {
+        emit("goNext");
+      } else {
+        const isValid = await validateFn();
+
+        if (isValid) {
+          emit("submitForm");
+        }
+      }
     };
 
-    const reset = () => {
-      emit("resetForm");
+    const goBack = () => {
+      emit("goBack");
     };
 
     return {
@@ -598,7 +637,7 @@ export default defineComponent({
       crossoverProbability,
       mutationProbability,
       submit,
-      reset,
+      goBack,
     };
   },
 });

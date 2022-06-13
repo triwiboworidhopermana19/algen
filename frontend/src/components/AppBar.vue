@@ -9,7 +9,7 @@
       :class="{ expand: flat }"
     >
       <v-toolbar-title>
-        <v-img src="@/assets/img/logo.png" max-width="50px" />
+        <v-img src="@/assets/img/logo-utdi.png" max-width="50px" />
       </v-toolbar-title>
       <v-spacer />
     </v-app-bar>

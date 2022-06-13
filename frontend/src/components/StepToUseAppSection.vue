@@ -39,21 +39,6 @@
   </section>
 </template>
 
-<style scoped>
-#stepToUseApp {
-  background-image: url("~@/assets/img/bgDownload.jpg");
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: center;
-  height: 500px;
-}
-#stepToUseApp .container,
-#stepToUseApp .row {
-  height: 100%;
-}
-</style>
-
 <script>
 import { defineComponent } from "@vue/composition-api";
 
@@ -86,3 +71,18 @@ export default defineComponent({
   },
 });
 </script>
+
+<style scoped>
+#stepToUseApp {
+  background-image: url("~@/assets/img/bgDownload.jpg");
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  height: 500px;
+}
+#stepToUseApp .container,
+#stepToUseApp .row {
+  height: 100%;
+}
+</style>
