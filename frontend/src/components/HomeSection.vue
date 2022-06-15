@@ -63,7 +63,7 @@
       </v-row>
     </v-container>
     <div class="svg-border-waves">
-      <img src="~@/assets/img/wave2.svg" />
+      <img src="@/assets/img/wave2.svg" />
     </div>
   </section>
 </template>

@@ -161,17 +161,17 @@ export default defineComponent({
       subtitle: "Optimasi Parameter K pada K-Nearest Neighbor",
       features: [
         {
-          img: require("@/assets/img/cromosome.svg"),
+          img: "@/assets/img/cromosome.svg",
           title: "Algoritma Genetika",
           text: "Algoritma yang memanfaatkan proses seleksi alamiah yang dikenal dengan proses evolusi.",
         },
         {
-          img: require("@/assets/img/speedometer.svg"),
+          img: "@/assets/img/speedometer.svg",
           title: "Optimasi",
           text: "Optimasi dilakukan untuk mendapatkan nilai solusi optimal terhadap suatu permasalahan yang mempunyai banyak kemungkinan solusi.",
         },
         {
-          img: require("@/assets/img/knn.jpg"),
+          img: "@/assets/img/knn.jpg",
           title: "K Nearest Neighbor",
           text: "Mengklasifikasikan data baru yang belum diketahui kelasnya dengan cara mencari tetangga terdekat dari data tersebut.",
         },
