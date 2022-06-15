@@ -13,7 +13,7 @@ from ast import literal_eval
 
 
 class DataPreprocessingService:
-    def __init__(self: Self, file: FileStorage | str) -> None:
+    def __init__(self: Self, file: Any) -> None:
         self._data: DataFrame = read_csv(file)
         self._training_indices: ndarray | None = None
         self._testing_indices: ndarray | None = None
@@ -118,7 +118,7 @@ class GeneticAlgorithmService:
         return self._generations
 
     @property
-    def optimal_k(self: Self) -> int | float | None:
+    def optimal_k(self: Self) -> Any:
         return self._optimal_k
 
     def compute_euclidean_distance(self: Self, columns: List[str]) -> None:
@@ -155,7 +155,7 @@ class GeneticAlgorithmService:
 
         self._validites = DataFrame.from_dict(validity)
 
-    def find_optimal_k(self: Self, population_size: str | int, mutation_probability: str | float, crossover_probability: str | float) -> None:
+    def find_optimal_k(self: Self, population_size: Any, mutation_probability: Any, crossover_probability: Any) -> None:
         fitness = self.__find_fitness()
         global_maximum = self.__find_global_max(fitness=fitness)
         population = self.__initialize_population(
@@ -337,7 +337,7 @@ class KNearestNeighborService:
             metric='euclidean',
         )
 
-    def find_classification(self: Self, optimal_k: int | float, column_target: str) -> None:
+    def find_classification(self: Self, optimal_k: Any, column_target: str) -> None:
         for _, row in DataFrame(self._euclidean_distances).iteritems():
             nsmallest = row.nsmallest(optimal_k + 1).index.values.tolist()
             nsmallest_value = self._data_training.iloc[nsmallest][column_target].values.tolist(
