@@ -1,5 +1,4 @@
 from json import loads
-import traceback
 from typing_extensions import Self
 from flask import request
 from flask_restful import Resource

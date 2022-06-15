@@ -3,8 +3,7 @@ from os import getenv
 from flask import Flask
 from flask_cors import CORS
 from flask_restful import Api
-from api.app.healty.healty_resource import HealtyResource
-
+from app.healty.healty_resource import HealtyResource
 from app.main.main_resource import MainResource
 
 
