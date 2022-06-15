@@ -46,7 +46,7 @@
                   :class="{ up: hover }"
                 >
                   <v-img
-                    :src="feature.img"
+                    :src="require(feature.img)"
                     max-width="100px"
                     class="d-block ml-auto mr-auto"
                     :class="{ 'zoom-efect': hover }"
