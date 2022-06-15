@@ -32,31 +32,7 @@ export default defineComponent({
         value: "accuracy",
       },
       {
-        text: "Presisi",
-        align: "center",
-        sortable: false,
-        value: "precision",
-      },
-      {
-        text: "Recall",
-        align: "center",
-        sortable: false,
-        value: "recall",
-      },
-      {
-        text: "F1-Score",
-        align: "center",
-        sortable: false,
-        value: "f1-score",
-      },
-      {
-        text: "Support",
-        align: "center",
-        sortable: false,
-        value: "support",
-      },
-      {
-        text: "Execution Time",
+        text: "Waktu Eksekusi",
         align: "center",
         sortable: false,
         value: "execution_time",

@@ -74,14 +74,14 @@
             <v-card-text v-if="activeTab === 2">
               <data-testing-table :data="result.data_testing" />
             </v-card-text>
-            <v-card-title v-show="activeTab === 3">
-              <v-row class="justify-end mb-2 white--text">
-                Optimal K = {{ result.optimal_k + 1 }}
-              </v-row>
-            </v-card-title>
             <v-card-text v-if="activeTab === 3">
               <generation-table :data="result.generations" />
             </v-card-text>
+            <v-card-title v-show="activeTab === 4">
+              <v-row class="justify-start mb-2 ml-0 white--text">
+                Optimal K = {{ result.optimal_k + 1 }}
+              </v-row>
+            </v-card-title>
             <v-card-text v-if="activeTab === 4">
               <classification-table :data="result.classification" />
             </v-card-text>
@@ -171,7 +171,7 @@ export default defineComponent({
           text: "Optimasi dilakukan untuk mendapatkan nilai solusi optimal terhadap suatu permasalahan yang mempunyai banyak kemungkinan solusi.",
         },
         {
-          img: require("@/assets/img/knn.jpg"),
+          img: require("@/assets/img/door.svg"),
           title: "K Nearest Neighbor",
           text: "Mengklasifikasikan data baru yang belum diketahui kelasnya dengan cara mencari tetangga terdekat dari data tersebut.",
         },
@@ -242,7 +242,6 @@ export default defineComponent({
           const csv = evt.target.result;
           const rows = csv.split("\n");
           state.form.fileColumns = rows[0].replace(/[\r]/g, "").split(",");
-       
         };
       }
     };
@@ -346,8 +345,8 @@ export default defineComponent({
     };
 
     const handleGoNext = () => {
-      state.formStep += 1
-    }
+      state.formStep += 1;
+    };
 
     const handleGoBack = () => {
       state.formStep -= 1;
