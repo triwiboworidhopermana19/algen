@@ -1,5 +1,6 @@
 
 from collections import Counter
+from heapq import nsmallest
 from typing import Any, List
 from typing_extensions import Self
 from numpy import binary_repr, ndarray
@@ -59,6 +60,9 @@ class DataPreprocessingService:
             self._replaced_column[original_column] = replace_column
 
         self._data = self._data.rename(columns=columns)
+
+    def get_columns_name(self: Self):
+        return self._data.columns.values.tolist();
 
     def transform_value(self: Self, columns: List[str], original_values: List[Any], replace_values: List[Any]) -> None:
         if len(columns) != len(original_values) or len(columns) != len(replace_values) or len(original_values) != len(replace_values):
@@ -337,8 +341,16 @@ class KNearestNeighborService:
             metric='euclidean',
         )
 
+    def compute_new_euclidean_distance(self: Self, columns: List[str], data_testing: Any) -> Any:
+        return cdist(
+            self._data_training[columns].values,
+            data_testing,
+            metric='euclidean'
+        )
+
     def find_classification(self: Self, optimal_k: Any, column_target: str) -> None:
         for _, row in DataFrame(self._euclidean_distances).iteritems():
+
             nsmallest = row.nsmallest(optimal_k + 1).index.values.tolist()
             nsmallest_value = self._data_training.iloc[nsmallest][column_target].values.tolist(
             )
@@ -366,6 +378,40 @@ class KNearestNeighborService:
                 else:
                     self._classification.append(nsmallest_value[0])
                     break
+
+    def find_new_classification(self: Self, optimal_k: Any,  euclidean_distance: Any, column_target: str) -> None:
+        classification = list()
+
+        for _, row in DataFrame(euclidean_distance).iteritems():
+            nsmallest = row.nsmallest(optimal_k + 1).index.values.tolist()
+            nsmallest_value = self._data_training.iloc[nsmallest][column_target].values.tolist(
+            )
+
+            while True:
+                # kalau ada yang kembar
+                if len(nsmallest_value) != len(set(nsmallest_value)):
+                    duplicates = Counter(nsmallest_value).most_common()
+
+                    # Panjang data hanya 1 (Semua telah tereliminasi)
+                    if len(duplicates) == 1:
+                        classification.append(duplicates[0][0])
+                        break
+
+                    # Kembar terbanyak sama
+                    if duplicates[0][1] == duplicates[1][1]:
+                        nsmallest_value.pop()
+
+                    # Kembar terbanyak dapat
+                    if duplicates[0][1] != duplicates[1][1] and duplicates[0][1] > duplicates[1][1]:
+                        classification.append(duplicates[0][0])
+                        break
+
+                # Kalau tidak ada yang kembar
+                else:
+                    classification.append(nsmallest_value[0])
+                    break
+
+        return classification
 
     def find_evaluation(self: Self, column_target: str) -> None:
         y_true = self._data_testing[column_target].values.tolist()

@@ -86,6 +86,9 @@
               <classification-table :data="result.classification" />
             </v-card-text>
             <v-card-text v-if="activeTab === 5">
+              <new-classification-table :data="result.new_classification" />
+            </v-card-text>
+            <v-card-text v-if="activeTab === 6">
               <evaluation-table
                 :data="result.evaluation"
                 :executionTime="result.execution_time"
@@ -139,6 +142,7 @@ import GenerationTable from "@/components/GenerationTable.vue";
 import ClassificationTable from "@/components/ClassificationTable.vue";
 import EvaluationTable from "@/components/EvaluationTable.vue";
 import { useFormPost } from "@/api";
+import NewClassificationTable from "@/components/NewClassificationTable.vue";
 
 export default defineComponent({
   name: "Home",
@@ -153,6 +157,7 @@ export default defineComponent({
     GenerationTable,
     ClassificationTable,
     EvaluationTable,
+    NewClassificationTable,
   },
   setup(_, { root }) {
     const router = root.$router;
@@ -191,6 +196,7 @@ export default defineComponent({
         "Data Testing",
         "Generasi",
         "Klasifikasi",
+        "Klasifikasi Baru",
         "Evaluasi",
       ],
       form: {
@@ -367,7 +373,7 @@ export default defineComponent({
       };
     };
 
-    const handleSubmit = async () => {
+    const handleSubmit = async ({ newDataForm }) => {
       const formData = new FormData();
 
       formData.append("file", state.form.file);
@@ -414,6 +420,12 @@ export default defineComponent({
         "mutation_probability",
         state.form.mutationProbability / 100
       );
+
+      if (Object.values(newDataForm).some((v) => v.length > 0)) {
+        Object.values(newDataForm).forEach((value) => {
+          if (value) formData.append("new_data_testing[]", value);
+        });
+      }
 
       await formPost.execute(formData);
     };

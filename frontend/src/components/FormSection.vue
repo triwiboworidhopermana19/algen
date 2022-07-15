@@ -432,6 +432,28 @@
                 />
               </ValidationProvider>
             </v-card-text>
+
+            <v-card-title>Data Baru</v-card-title>
+            <v-card-text>
+              <ValidationProvider
+                v-for="(fileColumn, index) in form.fileColumns"
+                :key="`new-data-${fileColumn}-${index}`"
+                :name="fileColumn"
+                rules="must_numeric"
+                v-slot="{ errors, valid }"
+                v-show="fileColumn != columnTarget"
+              >
+                <v-text-field
+                  v-model="newDataForm[fileColumn]"
+                  :label="fileColumn"
+                  outlined
+                  color="#1A213D"
+                  :error-messages="errors"
+                  :success="valid"
+                  type="number"
+                ></v-text-field>
+              </ValidationProvider>
+            </v-card-text>
           </div>
 
           <v-card-actions>
@@ -467,7 +489,14 @@
 </style>
 
 <script>
-import { computed, defineComponent, ref, toRefs } from "@vue/composition-api";
+import {
+  computed,
+  defineComponent,
+  reactive,
+  ref,
+  toRefs,
+  watch,
+} from "@vue/composition-api";
 import { extend } from "vee-validate";
 import { difference } from "underscore";
 
@@ -503,6 +532,15 @@ extend("positive_exclude_0", {
   message: "{_field_} harus lebih besar dari 0",
 });
 
+extend("must_numeric", {
+  validate: (value) => {
+    if (!value || value.length === 0) return true;
+
+    return !isNaN(Number(value));
+  },
+  message: "{_field_} harus berupa angka",
+});
+
 export default defineComponent({
   name: "FormSection",
   props: {
@@ -516,7 +554,9 @@ export default defineComponent({
     },
   },
   setup(props, { emit }) {
-    const { formStep } = toRefs(props);
+    const { formStep, form } = toRefs(props);
+
+    const newDataForm = reactive({});
 
     const file = computed({
       get: () => props.form.file,
@@ -612,8 +652,16 @@ export default defineComponent({
       } else {
         const isValid = await validateFn();
 
+        Object.keys(newDataForm).forEach((key) => {
+          if (key === form.value.columnTarget) {
+            delete newDataForm[columnTarget]
+          }
+        })
+
         if (isValid) {
-          emit("submitForm");
+          emit("submitForm", {
+            newDataForm,
+          });
         }
       }
     };
@@ -621,6 +669,14 @@ export default defineComponent({
     const goBack = () => {
       emit("goBack");
     };
+
+    watch(form.value, (newValue) => {
+      if (newValue && newValue.fileColumns?.length) {
+        newValue.fileColumns.forEach((value) => {
+          newDataForm[value] = null;
+        });
+      }
+    });
 
     return {
       file,
@@ -638,6 +694,7 @@ export default defineComponent({
       mutationProbability,
       submit,
       goBack,
+      newDataForm,
     };
   },
 });

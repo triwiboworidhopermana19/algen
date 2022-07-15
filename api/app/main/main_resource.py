@@ -1,7 +1,10 @@
 from json import loads
+from re import U
 from typing_extensions import Self
 from flask import request
 from flask_restful import Resource
+import numpy as np
+from pandas import DataFrame
 from app.main.main_service import DataPreprocessingService, GeneticAlgorithmService, KNearestNeighborService
 from werkzeug.exceptions import UnprocessableEntity
 from time import time
@@ -110,6 +113,60 @@ class MainResource(Resource):
                 )
             )
 
+            if 'new_data_testing' in request.form or 'new_data_testing[]' in request.form:
+                new_data_testing = list()
+
+                request_new_data_testing = request.form.getlist(
+                    'new_data_testing[]')
+
+                for index in range(len(request_new_data_testing)):
+
+                    if "." not in request_new_data_testing[index]:
+                        new_data_testing.append(
+                            int(request_new_data_testing[index]))
+                    else:
+                        new_data_testing.append(
+                            float(request_new_data_testing[index]))
+
+                np_array_new_data_testing = np.array([new_data_testing])
+
+                new_euclidean_distance = kNearestNeighbor.compute_new_euclidean_distance(
+                    columns=list(
+                        map(
+                            lambda x: data_preprocesing.map_original_column_to_replaced_column(
+                                original_column=x
+                            ),
+                            request.form.getlist(
+                                'euclidean_distance_columns[]')
+                        )
+                    ),
+                    data_testing=np_array_new_data_testing
+                )
+
+                result_new_classification = kNearestNeighbor.find_new_classification(
+                    optimal_k=genetic_algorithm.optimal_k,
+                    column_target=data_preprocesing.map_original_column_to_replaced_column(
+                        original_column=request.form.get('column_target')
+                    ),
+                    euclidean_distance=new_euclidean_distance
+                )
+
+                new_classification = dict()
+
+                column_names = data_preprocesing.get_columns_name()
+
+                column_names.remove(
+                    data_preprocesing.map_original_column_to_replaced_column(
+                        original_column=request.form.get('column_target')
+                    )
+                )
+
+                for index in range(len(column_names)):
+                    new_classification[column_names[index]
+                                       ] = new_data_testing[index]
+
+                new_classification['Hasil Klasifikasi'] = result_new_classification[0]
+
             end_time = time()
 
             return {
@@ -119,9 +176,11 @@ class MainResource(Resource):
                 'generations': genetic_algorithm.generations,
                 'optimal_k': genetic_algorithm.optimal_k,
                 'classification': classification_result.to_dict(),
+                'new_classification': new_classification,
                 'evaluation': kNearestNeighbor.evaluation,
                 'execution_time': end_time - start_time,
             }
 
         except ValueError as err:
+            print(err)
             raise UnprocessableEntity(str(err))
